@@ -1,0 +1,23 @@
+{
+  "name": "delvante-quiz-quest",
+  "version": "1.0.0",
+  "description": "An interactive, beautifully styled responsive quiz app with multiple categories, game modes, timer limits, sound effects, leaderboards, and custom quiz builder.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "quiz",
+    "trivia",
+    "interactive",
+    "game",
+    "vanilla-js"
+  ],
+  "author": "Delvante",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizQuest - Verification Tests Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0c10;
+      --bg-card: rgba(20, 24, 38, 0.6);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-primary: #f1f3f9;
+      --text-secondary: #98a2b3;
+      --success: #10b981;
+      --error: #f43f5e;
+      --accent: #6366f1;
+    }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      max-width: 800px;
+      width: 100%;
+    }
+    .header {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.25rem;
+      margin: 0;
+    }
+    .header h1 span {
+      color: var(--accent);
+    }
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .summary-stats {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 30px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 20px;
+    }
+    .stat-box {
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .stat-val.passed { color: var(--success); }
+    .stat-val.failed { color: var(--error); }
+    .stat-lbl {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .test-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.01);
+    }
+    .test-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .test-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .test-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    .test-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .test-badge.pass {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .test-badge.fail {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--error);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+    .back-btn {
+      display: block;
+      margin: 30px auto 0 auto;
+      padding: 12px 24px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      width: fit-content;
+      transition: opacity 0.2s;
+    }
+    .back-btn:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>QuizQuest <span>Test Suite</span></h1>
+      <p style="color: var(--text-secondary);">Automated verification of question structures, storage logic, and score algorithms.</p>
+    </div>
+
+    <div class="card">
+      <div class="summary-stats">
+        <div class="stat-box">
+          <div class="stat-val" id="total-tests">0</div>
+          <div class="stat-lbl">Total Run</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val passed" id="passed-tests">0</div>
+          <div class="stat-lbl">Passed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val failed" id="failed-tests">0</div>
+          <div class="stat-lbl">Failed</div>
+        </div>
+      </div>
+
+      <div class="test-list" id="test-results-container">
+        <!-- Javascript runs tests and inserts results -->
+      </div>
+      
+      <a href="index.html" class="back-btn">Go Play QuizQuest</a>
+    </div>
+  </div>
+
+  <!-- Load dependencies -->
+  <script src="questions.js"></script>
+  <script src="storage.js"></script>
+
+  <script>
+    // Simple Assertion Test Runner
+    const Suite = {
+      tests: [],
+      passed: 0,
+      failed: 0,
+
+      add(name, desc, fn) {
+        this.tests.push({ name, desc, fn });
+      },
+
+      run() {
+        const container = document.getElementById("test-results-container");
+        container.innerHTML = "";
+        
+        this.passed = 0;
+        this.failed = 0;
+
+        this.tests.forEach(test => {
+          let success = false;
+          let errorMsg = "";
+          
+          try {
+            test.fn();
+            success = true;
+            this.passed++;
+          } catch (e) {
+            success = false;
+            errorMsg = e.message;
+            this.failed++;
+            console.error(`Test failed: ${test.name}`, e);
+          }
+
+          const row = document.createElement("div");
+          row.className = "test-row";
+          row.innerHTML = `
+            <div class="test-info">
+              <span class="test-name">${test.name}</span>
+              <span class="test-desc">${success ? test.desc : '<span style="color:var(--error)">Failed: ' + errorMsg + '</span>'}</span>
+            </div>
+            <span class="test-badge ${success ? 'pass' : 'fail'}">${success ? 'Pass' : 'Fail'}</span>
+          `;
+          container.appendChild(row);
+        });
+
+        document.getElementById("total-tests").textContent = this.tests.length;
+        document.getElementById("passed-tests").textContent = this.passed;
+        document.getElementById("failed-tests").textContent = this.failed;
+      }
+    };
+
+    // Assert Helper
+    function assert(condition, message) {
+      if (!condition) {
+        throw new Error(message || "Assertion failed");
+      }
+    }
+
+    function assertEquals(actual, expected, message) {
+      if (actual !== expected) {
+        throw new Error(message || `Expected "${expected}", but got "${actual}"`);
+      }
+    }
+
+    // --- REGISTER TESTS ---
+
+    // 1. Question Database Validation
+    Suite.add(
+      "Question Database Integrity",
+      "Verifies that all built-in questions have a valid category, 4 options, a correct answer, a difficulty, and an explanation.",
+      () => {
+        assert(window.QUIZ_QUESTIONS !== undefined, "QUIZ_QUESTIONS should be globally defined");
+        const categories = Object.keys(window.QUIZ_QUESTIONS);
+        assert(categories.length >= 4, "Should have at least 4 built-in categories");
+
+        categories.forEach(catKey => {
+          const cat = window.QUIZ_QUESTIONS[catKey];
+          assert(cat.title !== undefined, `Category "${catKey}" must have a title`);
+          assert(cat.questions && cat.questions.length >= 15, `Category "${catKey}" must have 15+ questions`);
+          
+          cat.questions.forEach((q, idx) => {
+            assert(q.id !== undefined, `${catKey} Q#${idx+1}: missing ID`);
+            assert(q.question !== undefined, `${catKey} Q#${idx+1}: missing question text`);
+            assert(q.options && q.options.length === 4, `${catKey} Q#${idx+1}: options array must contain exactly 4 choices`);
+            assert(q.answer >= 0 && q.answer <= 3, `${catKey} Q#${idx+1}: answer index must be 0, 1, 2, or 3`);
+            assert(["easy", "medium", "hard"].includes(q.difficulty), `${catKey} Q#${idx+1}: difficulty must be easy, medium, or hard`);
+            assert(q.explanation !== undefined, `${catKey} Q#${idx+1}: missing explanation context`);
+          });
+        });
+      }
+    );
+
+    // 2. LocalStorage storage.js Helper Validation
+    Suite.add(
+      "Profile Save & Retrieve",
+      "Tests saving profile credentials to localStorage and loading them.",
+      () => {
+        const testUser = "TesterBot_" + Math.floor(Math.random()*1000);
+        const testAvatar = "wizard";
+        
+        window.QuizStorage.saveProfile(testUser, testAvatar);
+        const retrieved = window.QuizStorage.getProfile();
+        
+        assert(retrieved !== null, "Profile must not be null after saving");
+        assertEquals(retrieved.username, testUser, "Retrieved username match failed");
+        assertEquals(retrieved.avatar, testAvatar, "Retrieved avatar match failed");
+      }
+    );
+
+    Suite.add(
+      "Leaderboard Management",
+      "Verifies adding leaderboard entry adds it to local registry and sorts scores correctly.",
+      () => {
+        // Clear board first to test starting state
+        window.QuizStorage.clearLeaderboard();
+        let board = window.QuizStorage.getLeaderboard();
+        assertEquals(board.length, 0, "Board should be empty after clear");
+
+        // Add 3 mock items
+        window.QuizStorage.addLeaderboardEntry({ username: "P1", avatar: "brain", score: 200, category: "tech", mode: "classic" });
+        window.QuizStorage.addLeaderboardEntry({ username: "P2", avatar: "rocket", score: 500, category: "tech", mode: "classic" });
+        window.QuizStorage.addLeaderboardEntry({ username: "P3", avatar: "crown", score: 100, category: "tech", mode: "classic" });
+
+        board = window.QuizStorage.getLeaderboard();
+        assertEquals(board.length, 3, "Board should contain exactly 3 items");
+        
+        // Assert descending order
+        assertEquals(board[0].score, 500, "Highscore #1 should be 500");
+        assertEquals(board[0].username, "P2", "Highscore #1 username mismatch");
+        assertEquals(board[1].score, 200, "Highscore #2 should be 200");
+        assertEquals(board[2].score, 100, "Highscore #3 should be 100");
+      }
+    );
+
+    Suite.add(
+      "Custom Quizzes CRUD",
+      "Ensures custom quizzes can be saved, retrieved, and deleted from localStorage successfully.",
+      () => {
+        const mockId = "custom-test-123456";
+        const mockQuiz = {
+          id: mockId,
+          title: "Unit Test Trivia",
+          description: "Used to test the CRUD system.",
+          category: "custom",
+          questions: [
+            { id: "mq1", difficulty: "medium", question: "Is this a test?", options: ["Yes", "No", "Maybe", "Never"], answer: 0, explanation: "Yes it is." }
+          ]
+        };
+
+        // Save
+        window.QuizStorage.saveCustomQuiz(mockQuiz);
+        
+        // Retrieve
+        const fetched = window.QuizStorage.getCustomQuizById(mockId);
+        assert(fetched !== null, "Custom quiz should be found in storage");
+        assertEquals(fetched.title, "Unit Test Trivia", "Custom quiz title mismatch");
+        assertEquals(fetched.questions.length, 1, "Custom quiz questions count mismatch");
+
+        // Delete
+        window.QuizStorage.deleteCustomQuiz(mockId);
+        const deleted = window.QuizStorage.getCustomQuizById(mockId);
+        assertEquals(deleted, null, "Custom quiz should be null after deletion");
+      }
+    );
+
+    // Run suite on DOM load
+    window.addEventListener("DOMContentLoaded", () => {
+      Suite.run();
+    });
+  </script>
+</body>
+</html>
